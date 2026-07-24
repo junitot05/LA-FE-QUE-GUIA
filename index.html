@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guía de Ferreñafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <!-- STOMP WebSocket Client (HTTPS CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+</head>
+
+<body>
+
+  <div class="phone">
+    <div class="notch"></div>
+
+    <!-- PANTALLA DE CARGA -->
+    <div id="s-splash" class="screen active">
+      <div class="splash-logo">
+        <div class="splash-icon">🗺️</div>
+        <h1>Guía de Ferreñafe</h1>
+        <p>Descubre todo lo que nuestra tierra tiene para ti</p>
+        <div class="contenedor-barra">
+          <div class="fondo-barra">
+            <div class="barra-progreso"></div>
+          </div>
+          <div class="texto-carga">0% Cargando...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE INICIO DE SESIÓN -->
+    <div id="s-login" class="screen">
+      <div class="login-top">
+        <div class="login-icon">🗺️</div>
+        <h1>Guía de Ferreñafe</h1>
+        <p>Descubre sabores, lugares y tradiciones únicas de nuestra tierra</p>
+      </div>
+      <div class="login-card">
+        <div class="login-title">¿Cómo quieres entrar?</div>
+        <button class="login-btn btn-phone" onclick="openLoginModal()">
+          <span class="btn-icon">👤</span>
+          <span>Iniciar sesión</span>
+        </button>
+        <button class="login-btn btn-register" onclick="openRegisterModal()">
+          <span class="btn-icon">📝</span>
+          <span>Registrarse como usuario</span>
+        </button>
+        <button class="login-btn btn-guest" onclick="continuarComoInvitado()">
+          <span class="btn-icon">🧭</span>
+          <span>Entrar como invitado</span>
+        </button>
+        <button class="login-btn btn-business" onclick="irA('s-emprendedor')">
+          <span class="btn-icon">🏪</span>
+          <span>¿Eres emprendedor? Regístrate aquí</span>
+        </button>
+      </div>
+      <div class="divider-or"></div>
+      <div class="terms-txt">
+        Al continuar aceptas nuestros <a onclick="mostrarTerminos(event)">Términos y Condiciones</a>
+      </div>
+    </div>
+
+    <!-- PANTALLA ANUNCIO -->
+    <div id="s-anuncio" class="screen">
+      <div class="anuncio-card">
+        <div class="anuncio-img">
+          <div class="anuncio-icon">🎉</div>
+          <h2>¡Nuevas rutas disponibles!</h2>
+          <p>Conoce los nuevos recorridos por los mejores sabores de Ferreñafe</p>
+        </div>
+        <div class="anuncio-body">
+          <span class="anuncio-badge">Novedad</span>
+          <h3>Ruta de la Causa Ferreñafana</h3>
+          <p>Recorre los restaurantes más tradicionales y prueba la causa como nunca antes la has comido.</p>
+          <div class="anuncio-btns">
+            <button class="btn-ver" onclick="verRuta('causa')">Ver ruta</button>
+            <button class="btn-cerrar" onclick="irA('s-inicio')">Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA INICIO -->
+    <div id="s-inicio" class="screen">
+      <div class="hero">
+        <span class="hero-badge">Bienvenido</span>
+        <h2>Descubre <em>Ferreñafe</em></h2>
+        <p>Los mejores lugares, comida y tradiciones de nuestra tierra</p>
+        <div class="hero-search">
+          <span>🔍</span>
+          <input type="text" placeholder="Buscar lugares, platos...">
+          <button>Buscar</button>
+        </div>
+        <div class="hero-tags">
+          <span class="htag">🍲 Comida</span>
+          <span class="htag">🏛️ Turismo</span>
+          <span class="htag">🎉 Eventos</span>
+          <span class="htag">🛏️ Hospedaje</span>
+        </div>
+      </div>
+      <div class="content pad">
+        <div class="sec-title">Categorías</div>
+        <div class="cats">
+          <div class="cat" onclick="abrirCategoria('turismo')"><span>🏛️</span><small>Turismo</small></div>
+          <div class="cat" onclick="abrirCategoria('hoteles')"><span>🏨</span><small>Hoteles</small></div>
+          <div class="cat" onclick="abrirCategoria('iglesia')"><span>⛪</span><small>Iglesia</small></div>
+          <div class="cat" onclick="abrirCategoria('gasolineria')"><span>⛽</span><small>Gasolinería</small></div>
+          <div class="cat" onclick="abrirCategoria('restaurantes')"><span>🍽️</span><small>Restaurantes</small></div>
+          <div class="cat" onclick="abrirCategoria('recreo')"><span>🌳</span><small>Recreo</small></div>
+        </div>
+        <div class="sec-title">Rutas recomendadas</div>
+        <div class="ruta" onclick="verRuta('causa')">
+          <div class="ruta-em">🥔</div>
+          <div class="ruta-info">
+            <h3>Causa Ferreñafana</h3>
+            <p>El plato emblema de nuestra región</p>
+            <span class="ruta-tag">2 paradas</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+        <div class="ruta" onclick="verRuta('postres')">
+          <div class="ruta-em">🍰</div>
+          <div class="ruta-info">
+            <h3>Ruta de Postres</h3>
+            <p>Los dulces tradicionales más ricos</p>
+            <span class="ruta-tag">2 paradas</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="nav-item on" onclick="irA('s-inicio')"><span>🏠</span><small>Inicio</small></button>
+        <button class="nav-item" onclick="irA('s-rutas')"><span>📍</span><small>Rutas</small></button>
+        <button class="nav-item" onclick="irA('s-mapa')"><span>🗺️</span><small>Mapa</small></button>
+        <button class="nav-item" onclick="irA('s-favoritos')"><span>❤️</span><small>Guardados</small></button>
+        <button class="nav-item" onclick="irA('s-perfil')"><span>⚙️</span><small>Perfil</small></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA RUTAS -->
+    <div id="s-rutas" class="screen">
+      <div class="tb">
+        <h1>Rutas Turísticas</h1>
+        <p>Recorridos organizados por toda la ciudad</p>
+        <div class="searchbar">🔍 Buscar ruta...</div>
+      </div>
+      <div class="content pad">
+        <div class="ruta" onclick="verRuta('causa')">
+          <div class="ruta-em">🥔</div>
+          <div class="ruta-info">
+            <h3>Causa Ferreñafana</h3>
+            <p>El plato emblema de Ferreñafe</p>
+            <span class="ruta-tag">S/10 - S/15</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+        <div class="ruta" onclick="verRuta('postres')">
+          <div class="ruta-em">🍰</div>
+          <div class="ruta-info">
+            <h3>Ruta de Postres</h3>
+            <p>Los mejores dulces tradicionales</p>
+            <span class="ruta-tag">S/8 - S/12</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+        <div class="ruta" onclick="verRuta('economica')">
+          <div class="ruta-em">💸</div>
+          <div class="ruta-info">
+            <h3>Ruta Económica</h3>
+            <p>Comer rico y barato</p>
+            <span class="ruta-tag">S/7 - S/9</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+        <div class="ruta" onclick="verRuta('tradicional')">
+          <div class="ruta-em">🍛</div>
+          <div class="ruta-info">
+            <h3>Comida Tradicional</h3>
+            <p>Sabores típicos del norte</p>
+            <span class="ruta-tag">S/18 - S/20</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+        <div class="ruta" onclick="verRuta('restobar')">
+          <div class="ruta-em">🍻</div>
+          <div class="ruta-info">
+            <h3>Ruta Restobar</h3>
+            <p>Noche y diversión</p>
+            <span class="ruta-tag">S/25 - S/30</span>
+          </div>
+          <div class="ruta-arrow">›</div>
+        </div>
+
+      </div>
+      <div class="nav">
+        <button class="nav-item" onclick="irA('s-inicio')"><span>🏠</span><small>Inicio</small></button>
+        <button class="nav-item on" onclick="irA('s-rutas')"><span>📍</span><small>Rutas</small></button>
+        <button class="nav-item" onclick="irA('s-mapa')"><span>🗺️</span><small>Mapa</small></button>
+        <button class="nav-item" onclick="irA('s-favoritos')"><span>❤️</span><small>Guardados</small></button>
+        <button class="nav-item" onclick="irA('s-perfil')"><span>⚙️</span><small>Perfil</small></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA DETALLE DE RUTA -->
+    <div id="s-ruta-detalle" class="screen">
+      <div class="ruta-header" style="background: linear-gradient(135deg, #0f3d25, #1b7a4e);">
+        <button onclick="irA('s-rutas')" style="background:none;border:none;color:#fff;font-size:16px;cursor:pointer;">←
+          Volver</button>
+        <div style="text-align:center;margin-top:10px;">
+          <span id="rd-emoji" style="font-size:40px;"></span>
+          <h1 id="rd-nombre"></h1>
+          <p id="rd-desc"></p>
+          <div class="ruta-stats">
+            <div class="rstat"><span id="rd-paradas">0</span><span>Paradas</span></div>
+            <div class="rstat"><span>2h</span><span>Duración</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="ruta-content content pad">
+        <div id="rd-pasos"></div>
+      </div>
+    </div>
+
+    <!-- PANTALLA MAPA -->
+    <div id="s-mapa" class="screen">
+      <div class="mapa-wrap">
+        <div id="mapa-leaflet" class="mapa-leaflet" aria-label="Mapa interactivo de Ferreñafe"></div>
+        <div class="mapa-top">
+          <input type="search" id="mapa-search" class="mapa-search" placeholder="Buscar lugar..."
+            aria-label="Buscar lugar">
+        </div>
+        <div class="mapa-fabs">
+          <button class="mapa-fab" type="button" onclick="mapaZoom(1)" aria-label="Acercar">➕</button>
+          <button class="mapa-fab" type="button" onclick="mapaZoom(-1)" aria-label="Alejar">➖</button>
+          <button class="mapa-fab" type="button" onclick="centrarMapa()" aria-label="Centrar mapa">🎯</button>
+          <button class="mapa-fab" type="button" onclick="obtenerMiUbicacion()" title="Enviar mi ubicación GPS"
+            aria-label="Mi ubicación">📍</button>
+        </div>
+        <div id="categoria-lista" class="categoria-lista" hidden></div>
+        <div class="leyenda">
+          <h4>Capas activas</h4>
+          <div class="ley-item"><span>�️</span> Turismo</div>
+          <div class="ley-item"><span>🏨</span> Hoteles</div>
+          <div class="ley-item"><span>⛪</span> Iglesia</div>
+          <div class="ley-item"><span>⛽</span> Gasolinería</div>
+          <div class="ley-item"><span>🍽️</span> Restaurantes</div>
+          <div class="ley-item"><span>🌳</span> Recreo</div>
+        </div>
+        <div id="popup-lugar" class="popup-lugar">
+          <div class="popup-top">
+            <div class="popup-ico" id="pp-ico">📍</div>
+            <div class="popup-info">
+              <h3 id="pp-name"></h3>
+              <div class="popup-stars" id="pp-stars">⭐⭐⭐⭐⭐</div>
+            </div>
+            <button class="popup-close-btn" onclick="closePopup()">✕</button>
+          </div>
+          <div class="popup-tabs">
+            <button class="ptab on" onclick="ptab(this,'info')">Info</button>
+            <button class="ptab" onclick="ptab(this,'ruta')">Ruta</button>
+            <button class="ptab" onclick="ptab(this,'opinion')">Opiniones</button>
+          </div>
+          <div class="popup-content" id="pp-content"></div>
+          <div class="popup-btns">
+            <button class="pbtn pbtn-nav" onclick="comoLlegarActual()">Cómo llegar</button>
+            <button class="pbtn pbtn-fav" onclick="guardarLugarActual()">Guardar</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="nav-item" onclick="irA('s-inicio')"><span>🏠</span><small>Inicio</small></button>
+        <button class="nav-item" onclick="irA('s-rutas')"><span>📍</span><small>Rutas</small></button>
+        <button class="nav-item on" onclick="irA('s-mapa')"><span>🗺️</span><small>Mapa</small></button>
+        <button class="nav-item" onclick="irA('s-favoritos')"><span>❤️</span><small>Guardados</small></button>
+        <button class="nav-item" onclick="irA('s-perfil')"><span>⚙️</span><small>Perfil</small></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA EVENTOS -->
+    <div id="s-eventos" class="screen">
+      <div class="tb">
+        <h1>Próximos Eventos</h1>
+        <p>Fiestas y actividades en Ferreñafe</p>
+      </div>
+      <div class="content pad">
+        <div class="evento">
+          <div class="ev-ico" style="background:#fff3e0;">🎉</div>
+          <div class="ev-info">
+            <h3>Feria de la Causa 2026</h3>
+            <p>15 de Agosto • Plaza de Armas</p>
+            <span class="ev-tag">Gratis</span>
+            <div class="ev-actions">
+              <button class="ev-btn ev-btn-nav">Ver ubicación</button>
+              <button class="ev-btn ev-btn-rem">Recordatorio</button>
+            </div>
+          </div>
+        </div>
+        <div class="evento">
+          <div class="ev-ico" style="background:#e8f5ee;">🎶</div>
+          <div class="ev-info">
+            <h3>Festival de Marinera</h3>
+            <p>22 de Agosto • Coliseo Municipal</p>
+            <span class="ev-tag">Entrada S/5</span>
+            <div class="ev-actions">
+              <button class="ev-btn ev-btn-nav">Ver ubicación</button>
+              <button class="ev-btn ev-btn-rem">Recordatorio</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="nav-item" onclick="irA('s-inicio')"><span>🏠</span><small>Inicio</small></button>
+        <button class="nav-item" onclick="irA('s-rutas')"><span>📍</span><small>Rutas</small></button>
+        <button class="nav-item" onclick="irA('s-mapa')"><span>🗺️</span><small>Mapa</small></button>
+        <button class="nav-item" onclick="irA('s-favoritos')"><span>❤️</span><small>Guardados</small></button>
+        <button class="nav-item" onclick="irA('s-perfil')"><span>⚙️</span><small>Perfil</small></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA FAVORITOS -->
+    <div id="s-favoritos" class="screen">
+      <div class="tb">
+        <h1>Guardados</h1>
+        <p>Lugares y rutas que te gustan</p>
+      </div>
+      <div class="content pad">
+        <div class="fav-tip">💡 Aquí verás todos los lugares que guardes</div>
+        <div id="fav-list"></div>
+      </div>
+      <div class="nav">
+        <button class="nav-item" onclick="irA('s-inicio')"><span>🏠</span><small>Inicio</small></button>
+        <button class="nav-item" onclick="irA('s-rutas')"><span>📍</span><small>Rutas</small></button>
+        <button class="nav-item" onclick="irA('s-mapa')"><span>🗺️</span><small>Mapa</small></button>
+        <button class="nav-item on" onclick="irA('s-favoritos')"><span>❤️</span><small>Guardados</small></button>
+        <button class="nav-item" onclick="irA('s-perfil')"><span>⚙️</span><small>Perfil</small></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA PERFIL -->
+    <div id="s-perfil" class="screen">
+      <div class="prof-top">
+        <div class="prof-avatar">👤</div>
+        <div class="prof-name" id="prof-name">Usuario Invitado</div>
+        <div class="prof-email" id="prof-email">Sin sesión iniciada</div>
+      </div>
+      <div class="set-section">
+        <div class="set-section-title">Ajustes</div>
+        <div class="set-row">
+          <span class="set-label">Modo oscuro</span>
+          <div class="toggle" id="dark-toggle" onclick="toggleModoOscuro()"></div>
+        </div>
+        <button class="set-btn logout" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+      <div class="nav">
+        <button class="nav-item" onclick="irA('s-inicio')"><span>🏠</span><small>Inicio</small></button>
+        <button class="nav-item" onclick="irA('s-rutas')"><span>📍</span><small>Rutas</small></button>
+        <button class="nav-item" onclick="irA('s-mapa')"><span>🗺️</span><small>Mapa</small></button>
+        <button class="nav-item" onclick="irA('s-favoritos')"><span>❤️</span><small>Guardados</small></button>
+        <button class="nav-item on" onclick="irA('s-perfil')"><span>⚙️</span><small>Perfil</small></button>
+      </div>
+    </div>
+
+    <!-- PANTALLA EMPRENDEDOR -->
+    <div id="s-emprendedor" class="screen">
+      <div class="tb">
+        <button onclick="irA('s-login')" style="background:none;border:none;font-size:16px;cursor:pointer;">←
+          Volver</button>
+        <h1>Registro de Emprendedor</h1>
+        <p>Agrega tu negocio a la guía</p>
+      </div>
+      <div class="content pad">
+        <div id="emp-form-message" class="form-message" role="status" aria-live="polite"></div>
+        <div class="field">
+          <label>Nombres completos *</label>
+          <input type="text" id="emp-nombre" placeholder="Tu nombre" required oninput="limpiarErrorCampo(this)"
+            pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ .'-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
+            title="Ingresa solo letras, espacios, apóstrofes o guiones">
+          <span id="error-emp-nombre" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>Apellidos completos *</label>
+          <input type="text" id="emp-apellido" placeholder="Tus apellidos" required oninput="limpiarErrorCampo(this)"
+            pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ .'-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
+            title="Ingresa solo letras, espacios, apóstrofes o guiones">
+          <span id="error-emp-apellido" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>Celular *</label>
+          <input type="tel" id="emp-celular" placeholder="987654321" required oninput="limpiarErrorCampo(this)"
+            minlength="9" maxlength="9" pattern="[0-9]{9}" inputmode="numeric" title="Ingresa exactamente 9 dígitos">
+          <span id="error-emp-celular" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>Nombre del negocio *</label>
+          <input type="text" id="emp-negocio" placeholder="Nombre de tu local" required
+            oninput="limpiarErrorCampo(this)" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ .'-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*"
+            title="Ingresa solo letras, espacios, apóstrofes o guiones">
+          <span id="error-emp-negocio" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>RUC / DNI *</label>
+          <input type="text" id="emp-ruc" placeholder="Número de RUC o DNI" required oninput="limpiarErrorCampo(this)"
+            minlength="8" maxlength="11" pattern="[0-9]{8,11}" inputmode="numeric" title="Ingresa entre 8 y 11 dígitos">
+          <span id="error-emp-ruc" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>Dirección del negocio *</label>
+          <input type="text" id="emp-direccion" placeholder="Calle, número, distrito" required
+            oninput="limpiarErrorCampo(this)"
+            pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+(?:[ .,'#/-]+[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+)*"
+            title="Ingresa letras, números y signos de dirección habituales">
+          <span id="error-emp-direccion" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>Descripción breve *</label>
+          <textarea id="emp-descripcion" placeholder="¿Qué ofreces?" required
+            oninput="limpiarErrorCampo(this)"></textarea>
+          <span id="error-emp-descripcion" class="campo-error"></span>
+        </div>
+        <div class="field">
+          <label>Categoría</label>
+          <div class="chips">
+            <span class="chip on" onclick="selChip(this)">Restaurante</span>
+            <span class="chip" onclick="selChip(this)">Tienda</span>
+            <span class="chip" onclick="selChip(this)">Turismo</span>
+            <span class="chip" onclick="selChip(this)">Servicios</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>Foto del negocio *</label>
+          <div class="upload" onclick="document.getElementById('foto-neg').click()">
+            <input type="file" id="foto-neg" accept="image/*" hidden onchange="guardarFotoNegocio(this)">
+            <p id="texto-subir-foto">📷 Subir foto del negocio</p>
+            <div id="foto-prev-neg" class="foto-prev"></div>
+          </div>
+          <span id="error-foto-neg" class="campo-error"></span>
+        </div>
+        <button class="submit-btn" onclick="registrarEmprendedor()">Enviar solicitud</button>
+      </div>
+    </div>
+
+    <!-- MODAL DE ACCESO Y REGISTRO DE USUARIOS -->
+    <div id="login-modal" class="login-modal">
+      <div class="login-box-modal">
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="cambiarModoAuth('login')">Iniciar sesión</button>
+          <button id="tab-register" class="auth-tab" onclick="cambiarModoAuth('register')">Registrarse</button>
+        </div>
+        <div id="auth-login-content">
+          <h3>Iniciar sesión</h3>
+          <p>Ingresa tus datos para ver las rutas y la interfaz.</p>
+          <input type="text" id="login-nombre" placeholder="Nombre completo" autocomplete="name">
+          <input type="email" id="login-correo" placeholder="Correo electrónico" autocomplete="email">
+          <input type="password" id="login-clave" placeholder="Contraseña" autocomplete="current-password">
+          <button class="auth-submit" onclick="confirmarLogin()">Ingresar</button>
+        </div>
+        <div id="auth-register-content" class="auth-content-hidden">
+          <h3>Crear cuenta</h3>
+          <p>Regístrate para acceder a todas las rutas.</p>
+          <input type="text" id="registro-nombre" placeholder="Nombre completo" autocomplete="name">
+          <input type="email" id="registro-correo" placeholder="Correo electrónico" autocomplete="email">
+          <input type="password" id="registro-clave" placeholder="Contraseña (mínimo 6 caracteres)"
+            autocomplete="new-password">
+          <input type="password" id="registro-clave-confirmacion" placeholder="Repite tu contraseña"
+            autocomplete="new-password">
+          <button id="registro-usuario-submit" class="auth-submit" onclick="confirmarRegistroUsuario()">Crear
+            cuenta</button>
+        </div>
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+        <div id="auth-saving" class="auth-saving" role="status" aria-live="polite">
+          <span class="auth-spinner" aria-hidden="true"></span>
+          <span>Guardando tus datos en Usuarios...</span>
+        </div>
+        <div id="auth-success" class="auth-success" role="status" aria-live="polite">
+          <span class="auth-success-icon" aria-hidden="true">✓</span>
+          <strong>Registro guardado correctamente</strong>
+          <span>Tus datos fueron enviados a la base de datos de usuarios.</span>
+        </div>
+        <button onclick="cerrarLoginModal()">Cancelar</button>
+      </div>
+    </div>
+
+    <!-- MODAL TÉRMINOS -->
+    <div id="terms-popup" class="terms-popup">
+      <div class="terms-box">
+        <h2>Términos y Condiciones</h2>
+        <div class="terms-content">
+          <p>Al usar esta aplicación aceptas nuestros términos:</p>
+          <br>
+          <p>1. La información proporcionada es para uso exclusivo de la Guía de Ferreñafe.</p>
+          <p>2. Los datos de los emprendedores se revisarán antes de publicarse.</p>
+          <p>3. No nos hacemos responsables de cambios en horarios o precios de los locales.</p>
+          <p>4. Puedes solicitar la eliminación de tus datos en cualquier momento.</p>
+        </div>
+        <div class="terms-actions">
+          <button class="btn-cancel" onclick="cerrarTerminos()">Cerrar</button>
+          <button class="btn-accept" onclick="aceptarTerminos()">Aceptar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AVISO DE REGISTRO ENVIADO -->
+    <div id="registro-popup" class="registro-popup" role="dialog" aria-modal="true"
+      aria-labelledby="registro-popup-titulo">
+      <div class="registro-box">
+        <div class="registro-icono">✓</div>
+        <h2 id="registro-popup-titulo">¡Muchas gracias!</h2>
+        <p>Tu información fue enviada correctamente. Estaremos revisando tu solicitud.</p>
+        <button class="btn-accept" onclick="cerrarRegistroPopup()">Entendido</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+
+</html>
